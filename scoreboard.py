@@ -43,24 +43,41 @@ def load_truth(hub: Path, today: pd.Timestamp) -> tuple[pd.DataFrame, pd.Timesta
     return truth[["target_end_date", "location", "observation"]], as_of
 
 
-def load_forecasts(hub: Path) -> pd.DataFrame:
-    """All models' samples for every round we submitted, one row per cell, sample columns."""
+def load_forecasts(hub: Path) -> tuple[pd.DataFrame, list[str]]:
+    """All models' samples for every round we submitted, one row per cell, sample columns.
+
+    Only samples of TARGET are kept, and our own files must have them. Another model's file that can't
+    be compared with ours (no such samples, or other sample ids) is skipped and named, so one team's
+    format change doesn't stop the whole scoreboard."""
     rounds = sorted(p.name[:10] for p in (hub / "model-output" / MODEL).glob(f"*-{MODEL}.csv"))
     if not rounds:
         raise RuntimeError(f"[scoreboard] No {MODEL} files in the hub")
-    frames = []
+    ours, others, skipped = [], [], []
     for path in sorted((hub / "model-output").glob("*/*.csv")):
         if path.name[:10] not in rounds:
             continue
-        df = pd.read_csv(path, parse_dates=["reference_date", "target_end_date"])
-        bad = set(df.output_type) - {"sample"} or set(df.target) - {TARGET}
-        if bad:
-            raise ValueError(f"[scoreboard] {path.name}: unexpected output_type/target {sorted(bad)}")
-        frames.append(df.assign(model=path.parent.name))
-    samples = pd.concat(frames).pivot_table(index=["model", *CELL], columns="output_type_id", values="value")
+        df = pd.read_csv(path, parse_dates=["reference_date", "target_end_date"]).assign(model=path.parent.name)
+        df = df[(df.output_type == "sample") & (df.target == TARGET)]  # other targets (wk R_t) aren't scored
+        if path.parent.name == MODEL:
+            if df.empty:
+                raise ValueError(f"[scoreboard] {path.name}: no {TARGET} samples")
+            ours.append(df)
+        elif df.empty:
+            skipped.append(f"{path.name}: no {TARGET} samples")
+        else:
+            others.append(df)
+    sample_ids = set(pd.concat(ours).output_type_id)
+    kept = []
+    for df in others:
+        if set(df.output_type_id) == sample_ids:
+            kept.append(df)
+        else:
+            name = f"{df.reference_date.iloc[0].date()}-{df.model.iloc[0]}.csv"
+            skipped.append(f"{name}: {df.output_type_id.nunique()} sample ids, ours {len(sample_ids)}")
+    samples = pd.concat(ours + kept).pivot_table(index=["model", *CELL], columns="output_type_id", values="value")
     if samples.isna().any().any():
         raise ValueError("[scoreboard] Some cells don't have the same sample ids as the others")
-    return samples
+    return samples, skipped
 
 
 def crps_samples(x: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -144,7 +161,7 @@ def build_scores(rows: list[dict], today: str) -> dict:
             "period": f"Nov 2026 rounds, {n} scored, interim; updated {today}"}
 
 
-def build_md(rows: list[dict], crps: pd.DataFrame, as_of: pd.Timestamp) -> str:
+def build_md(rows: list[dict], crps: pd.DataFrame, as_of: pd.Timestamp, skipped: list[str]) -> str:
     lines = ["# Live scoreboard", "",
              f"Score: CRPS of the samples on log(x+1) (as the backtest), truth = hub release of {as_of.date()}, "
              f"onset weeks ending {MATURE_DAYS}+ days before it. Ratio = {MODEL} mean CRPS / comparator's on "
@@ -160,6 +177,8 @@ def build_md(rows: list[dict], crps: pd.DataFrame, as_of: pd.Timestamp) -> str:
         for key, g in [*pair.groupby(level="reference_date"), *pair.groupby(level)]:
             name = f"round {key.date()}" if isinstance(key, pd.Timestamp) else key
             lines.append(f"| {name} | {fmt(ratio(g, MODEL, BASELINE))} | {len(g)} |")
+    if skipped:
+        lines += ["", "Skipped, not comparable with our samples:", "", *[f"- {s}" for s in skipped]]
     return "\n".join(lines) + "\n"
 
 
@@ -168,9 +187,12 @@ def main() -> None:
     today = pd.Timestamp(date.today())
     fetch_hub(hub)
     truth, as_of = load_truth(hub, today)
-    crps = score(load_forecasts(hub), truth, as_of)
+    samples, skipped = load_forecasts(hub)
+    for item in skipped:
+        print(f"[scoreboard] skipped {item}")
+    crps = score(samples, truth, as_of)
     rows = comparisons(crps)
-    Path("SEASON.md").write_text(build_md(rows, crps, as_of))
+    Path("SEASON.md").write_text(build_md(rows, crps, as_of, skipped))
     Path("scores.json").write_text(json.dumps(build_scores(rows, today.date().isoformat()), indent=2) + "\n")
     print(f"[scoreboard] truth as of {as_of.date()}: wrote SEASON.md and scores.json")
 

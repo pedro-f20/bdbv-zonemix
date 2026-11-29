@@ -3,7 +3,10 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from scoreboard import BASELINE, MODEL, build_scores, comparisons, crps_samples, score
+import tempfile
+from pathlib import Path
+
+from scoreboard import BASELINE, MODEL, TARGET, build_scores, comparisons, crps_samples, load_forecasts, score
 
 
 def brute_crps(x: np.ndarray, y: float) -> float:
@@ -56,6 +59,38 @@ class ScoreTest(unittest.TestCase):
         scores = build_scores(rows, "2026-11-15")
         self.assertEqual(len(scores["rows"]), 6)
         self.assertEqual(scores["headline"], "Better than 2 of 8 hub models; 50% less error than the baseline")
+
+
+class LoadForecastsTest(unittest.TestCase):
+
+    def write(self, hub: Path, model: str, output_type: str, ids: range, extra_rt: bool = False) -> None:
+        folder = hub / "model-output" / model
+        folder.mkdir(parents=True, exist_ok=True)
+        rows = [{"target": TARGET, "output_type": output_type, "output_type_id": i} for i in ids]
+        if extra_rt:
+            rows += [{"target": "wk R_t", "output_type": "quantile", "output_type_id": q} for q in (0.5, 0.9)]
+        pd.DataFrame([{"reference_date": "2026-11-28", "target_end_date": "2026-11-21", "location": "CD",
+                       "value": 1.0, **r} for r in rows]).to_csv(folder / f"2026-11-28-{model}.csv", index=False)
+
+    def test_should_skip_and_name_other_models_files_when_they_are_not_comparable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hub = Path(tmp)
+            self.write(hub, MODEL, "sample", range(1, 101))
+            self.write(hub, BASELINE, "sample", range(1, 101))
+            self.write(hub, "with-rt", "sample", range(1, 101), extra_rt=True)
+            self.write(hub, "quantiles-only", "quantile", range(1, 4))
+            self.write(hub, "more-samples", "sample", range(1, 201))
+            samples, skipped = load_forecasts(hub)
+        self.assertEqual(sorted(samples.index.get_level_values("model").unique()), sorted([MODEL, BASELINE, "with-rt"]))
+        self.assertEqual(sorted(s.split(":")[0] for s in skipped),
+                         ["2026-11-28-more-samples.csv", "2026-11-28-quantiles-only.csv"])
+
+    def test_should_fail_when_our_own_file_is_not_samples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            hub = Path(tmp)
+            self.write(hub, MODEL, "quantile", range(1, 4))
+            with self.assertRaises(ValueError):
+                load_forecasts(hub)
 
 
 if __name__ == "__main__":
