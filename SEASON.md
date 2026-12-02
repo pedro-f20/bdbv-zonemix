@@ -1,29 +1,30 @@
 # Live scoreboard
 
-Score: CRPS of the samples on log(x+1) (as the backtest), truth = hub release of 2026-11-22, onset weeks ending 14+ days before it. Ratio = pedro-zonemix mean CRPS / comparator's on shared cells, below 1 means we are better; geo = respicast's geometric mean over locations.
+Score: CRPS of the samples on log(x+1) (as the backtest), truth = hub release of 2026-11-29, onset weeks ending 14+ days before it. Ratio = pedro-zonemix mean CRPS / comparator's on shared cells, below 1 means we are better; geo = respicast's geometric mean over locations.
 
 | comparator | ratio | geo | shared cells | locations | rounds |
 |---|---|---|---|---|---|
-| BDBVHub-baseline | 0.60 | 0.96 | 374 | 66 | 3 |
-| ACCIDDA-Chromantis | 1.06 | 1.27 | 931 | 65 | 3 |
-| ACCIDDA-insightcast | 1.09 | 1.47 | 935 | 66 | 3 |
-| CEPH-Rtrend_BDBV | 1.76 | 1.79 | 21 | 3 | 3 |
-| MOBS-GLEAM_BDBV | 0.99 | 1.01 | 48 | 4 | 3 |
-| NAU-EpiPathsty | 1.09 | 1.47 | 228 | 57 | 1 |
-| NTUCPH-LLM | 0.96 | 1.01 | 45 | 5 | 3 |
-| OHTJHU-BM | 0.63 | 0.58 | 935 | 66 | 3 |
-| UQPSU-SEIHRD_CTMC | 0.48 | 0.41 | 85 | 15 | 2 |
-| UQPSU-national_level | 0.49 | 0.40 | 66 | 15 | 2 |
-| seabbs-renewal | 0.99 | 1.22 | 935 | 66 | 3 |
-| seabbs-rwnowcast | 0.72 | 0.92 | 935 | 66 | 3 |
+| BDBVHub-baseline | 0.68 | 1.04 | 624 | 68 | 4 |
+| ACCIDDA-Chromantis | 1.04 | 1.19 | 1365 | 67 | 4 |
+| ACCIDDA-insightcast | 1.04 | 1.36 | 1374 | 68 | 4 |
+| CEPH-Rtrend_BDBV | 1.51 | 1.50 | 36 | 3 | 4 |
+| MOBS-GLEAM_BDBV | 0.84 | 0.93 | 72 | 4 | 4 |
+| NAU-EpiPathsty | 1.13 | 1.55 | 517 | 59 | 2 |
+| NTUCPH-LLM | 0.94 | 1.01 | 70 | 5 | 4 |
+| OHTJHU-BM | 0.69 | 0.63 | 1374 | 68 | 4 |
+| UQPSU-SEIHRD_CTMC | 0.61 | 0.50 | 105 | 15 | 2 |
+| UQPSU-national_level | 0.66 | 0.51 | 82 | 15 | 2 |
+| seabbs-renewal | 0.99 | 1.19 | 1374 | 68 | 4 |
+| seabbs-rwnowcast | 0.70 | 0.80 | 1374 | 68 | 4 |
 
 Vs BDBVHub-baseline:
 
 | by | ratio | cells |
 |---|---|---|
-| round 2026-11-07 | 0.68 | 186 |
-| round 2026-11-14 | 0.60 | 126 |
-| round 2026-11-21 | 0.35 | 62 |
-| country | 1.82 | 6 |
-| province | 1.08 | 42 |
-| zone | 0.56 | 326 |
+| round 2026-11-07 | 0.71 | 248 |
+| round 2026-11-14 | 0.68 | 189 |
+| round 2026-11-21 | 0.67 | 124 |
+| round 2026-11-28 | 0.56 | 63 |
+| country | 1.57 | 10 |
+| province | 1.11 | 70 |
+| zone | 0.65 | 544 |

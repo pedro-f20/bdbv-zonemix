@@ -1,36 +1,36 @@
 {
-  "headline": "Better than 3 of 5 hub models; 40% less error than the baseline",
+  "headline": "Better than 3 of 5 hub models; 32% less error than the baseline",
   "rows": [
     {
       "measure": "Us vs hub baseline",
-      "value": "0.60",
-      "range": "374 cells"
+      "value": "0.68",
+      "range": "624 cells"
     },
     {
       "measure": "Us vs ACCIDDA-insightcast",
-      "value": "1.09",
-      "range": "935 cells"
+      "value": "1.04",
+      "range": "1374 cells"
     },
     {
       "measure": "Us vs OHTJHU-BM",
-      "value": "0.63",
-      "range": "935 cells"
+      "value": "0.69",
+      "range": "1374 cells"
     },
     {
       "measure": "Us vs seabbs-renewal",
       "value": "0.99",
-      "range": "935 cells"
+      "range": "1374 cells"
     },
     {
       "measure": "Us vs seabbs-rwnowcast",
-      "value": "0.72",
-      "range": "935 cells"
+      "value": "0.70",
+      "range": "1374 cells"
     },
     {
       "measure": "Us vs ACCIDDA-Chromantis",
-      "value": "1.06",
-      "range": "931 cells"
+      "value": "1.04",
+      "range": "1365 cells"
     }
   ],
-  "period": "Nov 2026 rounds, 3 scored, interim; updated 2026-11-29"
+  "period": "Nov 2026 rounds, 4 scored, interim; updated 2026-12-02"
 }
