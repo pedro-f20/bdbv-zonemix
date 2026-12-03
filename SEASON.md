@@ -12,7 +12,7 @@ Score: CRPS of the samples on log(x+1) (as the backtest), truth = hub release of
 | NAU-EpiPathsty | 1.13 | 1.55 | 517 | 59 | 2 |
 | NTUCPH-LLM | 0.94 | 1.01 | 70 | 5 | 4 |
 | OHTJHU-BM | 0.69 | 0.63 | 1374 | 68 | 4 |
-| UQPSU-SEIHRD_CTMC | 0.61 | 0.50 | 105 | 15 | 2 |
+| UQPSU-SEIHRD_CTMC | 0.52 | 0.47 | 165 | 15 | 3 |
 | UQPSU-national_level | 0.66 | 0.51 | 82 | 15 | 2 |
 | seabbs-renewal | 0.99 | 1.19 | 1374 | 68 | 4 |
 | seabbs-rwnowcast | 0.70 | 0.80 | 1374 | 68 | 4 |
